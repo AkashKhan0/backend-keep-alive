@@ -1,0 +1,40 @@
+name: Keep Backend Alive (Production Ready)
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"  # প্রতি 5 মিনিটে
+  workflow_dispatch:        # manual run option
+
+jobs:
+  ping-backends:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up
+        run: echo "Starting Keep-Alive Workflow..."
+
+      - name: Ping multiple URLs with retry
+        run: |
+          URLS=(
+            "https://aplusmart-backend.onrender.com/"
+          )
+          
+          for url in "${URLS[@]}"; do
+            echo "Pinging $url..."
+            success=false
+            for i in {1..3}; do
+              status_code=$(curl -o /dev/null -s -w "%{http_code}" "$url")
+              if [[ "$status_code" == "200" ]]; then
+                echo "$url is alive ✅"
+                success=true
+                break
+              else
+                echo "Attempt $i failed ($status_code). Retrying..."
+                sleep 5
+              fi
+            done
+
+            if [[ "$success" == false ]]; then
+              echo "❌ $url failed after 3 retries!"
+              exit 1
+            fi
+          done
