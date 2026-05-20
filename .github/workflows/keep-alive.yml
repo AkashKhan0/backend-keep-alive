@@ -15,7 +15,9 @@ jobs:
       - name: Ping multiple URLs with retry
         run: |
           URLS=(
-            "https://aplusmart-backend.onrender.com/" "https://backendmedical.onrender.com"
+            "https://aplusmart-backend.onrender.com" 
+            "https://backendmedical.onrender.com" 
+            "https://aplusmartbd.vercel.app"
           )
           
           for url in "${URLS[@]}"; do
