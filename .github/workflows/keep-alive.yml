@@ -18,6 +18,7 @@ jobs:
             "https://aplusmart-backend.onrender.com" 
             "https://backendmedical.onrender.com" 
             "https://aplusmartbd.vercel.app"
+            "https://backend-phi-dusky-80.vercel.app"
           )
           
           for url in "${URLS[@]}"; do
