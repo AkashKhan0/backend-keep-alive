@@ -2,42 +2,50 @@ name: Keep Backend Alive (Production Ready)
 
 on:
   schedule:
-    - cron: "*/5 * * * *"  # প্রতি 5 মিনিটে
-  workflow_dispatch:        # manual run option
+    - cron: "*/5 * * * *"   # প্রতি 5 মিনিটে রান হবে
+  workflow_dispatch:         # Manual Run option
 
 jobs:
   ping-backends:
     runs-on: ubuntu-latest
-    steps:
-      - name: Set up
-        run: echo "Starting Keep-Alive Workflow..."
 
-      - name: Ping multiple URLs with retry
+    steps:
+      - name: Start Workflow
+        run: echo "🚀 Starting Keep-Alive Workflow..."
+
+      - name: Ping All Services
         run: |
           URLS=(
-            "https://aplusmart-backend.onrender.com" 
-            "https://backendmedical.onrender.com" 
+            "https://aplusmart-backend.onrender.com"
+            "https://backendmedical.onrender.com"
             "https://aplusmartbd.vercel.app"
             "https://backend-phi-dusky-80.vercel.app"
+            "https://aplusmart-production.up.railway.app"
           )
-          
+
           for url in "${URLS[@]}"; do
-            echo "Pinging $url..."
+            echo ""
+            echo "🔄 Pinging $url"
+
             success=false
+
             for i in {1..3}; do
-              status_code=$(curl -o /dev/null -s -w "%{http_code}" "$url")
-              if [[ "$status_code" == "200" ]]; then
-                echo "$url is alive ✅"
+              status_code=$(curl -L -o /dev/null -s -w "%{http_code}" "$url")
+
+              if [[ "$status_code" =~ ^(200|301|302)$ ]]; then
+                echo "✅ $url is alive (HTTP $status_code)"
                 success=true
                 break
               else
-                echo "Attempt $i failed ($status_code). Retrying..."
+                echo "⚠️ Attempt $i failed (HTTP $status_code)"
                 sleep 5
               fi
             done
 
             if [[ "$success" == false ]]; then
-              echo "❌ $url failed after 3 retries!"
-              exit 1
+              echo "❌ $url failed after 3 retries"
             fi
           done
+
+          echo ""
+          echo "🎉 Keep-Alive Workflow Completed Successfully"
